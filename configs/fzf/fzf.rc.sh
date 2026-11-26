@@ -1,8 +1,10 @@
-# Set up fzf key binding and fuzzy completion 
+# Set up fzf key binding and fuzzy completion
 eval "$(fzf --zsh)"
 
+source "${TOOLS_CONFIG_DIR}/configs/fzf/fzf-vi-mode.sh"
+
 export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
-export FZF_DEFAULT_OPTS="--layout=reverse --wrap --preview-window=wrap" # Show input bar at the top
+export FZF_DEFAULT_OPTS="--layout=reverse --wrap --preview-window=wrap ${FZF_VI_MODE_OPTS}" # Show input bar at the top
 
 SHOW_FILE_OR_DIR_PREVIEW="if [[ -d {} ]]; then
                             tree {} | head -200;
@@ -63,3 +65,4 @@ if [ ! -d "$FZF_GIT_DIR" ]; then
   git clone --depth=1 https://github.com/junegunn/fzf-git.sh.git "$FZF_GIT_DIR"
 fi
 source "$FZF_GIT_DIR/fzf-git.sh"
+source "${TOOLS_CONFIG_DATA}fzf/fzf-vi-picker.sh"
