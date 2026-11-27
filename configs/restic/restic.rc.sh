@@ -115,3 +115,76 @@ restic-check() {
   RESTIC_PASSWORD_FILE="$RESTIC_PASSWORD_FILE" \
     restic -r "$RESTIC_BACKUP_DEST" check
 }
+
+restic-env() {
+  [[ "$1" == "--help" || "$1" == "-h" ]] && {
+    echo "Usage: restic-env"
+    echo "Show restic environment variables, configuration, and default paths."
+    return 0
+  }
+
+  local cache_dir="${RESTIC_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME}/.cache}/restic}"
+  local restore_default="${RESTIC_SOURCE}.restore"
+  local cron_script="${HOME}/.local/bin/restic-backup-gdrive"
+  local cron_log="${HOME}/.local/share/restic-backup.log"
+  local rc_file="${TOOLS_CONFIG_DIR:+$TOOLS_CONFIG_DIR/configs/restic/restic.rc.sh}"
+
+  _path_state() {
+    if [[ -d "$1" ]]; then
+      echo "dir, exists"
+    elif [[ -f "$1" ]]; then
+      echo "file, exists"
+    else
+      echo "missing"
+    fi
+  }
+
+  echo "=== Restic Environment Variables ==="
+  printf "  %-24s = %s\n" "RESTIC_BACKUP_DEST" "${RESTIC_BACKUP_DEST:-<unset>}"
+  printf "  %-24s = %s\n" "RESTIC_SOURCE" "${RESTIC_SOURCE:-<unset>}"
+  printf "  %-24s = %s\n" "RESTIC_PASSWORD_FILE" "${RESTIC_PASSWORD_FILE:-<unset>}"
+
+  local extra_vars
+  extra_vars="$(env | grep '^RESTIC_' | grep -Ev '^RESTIC_(BACKUP_DEST|SOURCE|PASSWORD_FILE)=' | sort)"
+  if [[ -n "$extra_vars" ]]; then
+    local line key val
+    while IFS='=' read -r key val; do
+      [[ "$key" == "RESTIC_PASSWORD" ]] && val="<redacted>"
+      printf "  %-24s = %s\n" "$key" "$val"
+    done <<< "$extra_vars"
+  fi
+
+  echo ""
+  echo "=== Restic Configuration ==="
+  if command -v restic &>/dev/null; then
+    printf "  %-24s : %s\n" "Binary" "$(command -v restic)"
+    printf "  %-24s : %s\n" "Version" "$(restic version 2>/dev/null | head -n 1)"
+  else
+    printf "  %-24s : %s\n" "Binary" "not installed"
+  fi
+  [[ -n "$rc_file" ]] && printf "  %-24s : %s\n" "Config script" "$rc_file"
+  if [[ -f "$RESTIC_PASSWORD_FILE" ]]; then
+    local perms
+    perms="$(stat -c '%a' "$RESTIC_PASSWORD_FILE" 2>/dev/null || stat -f '%Lp' "$RESTIC_PASSWORD_FILE" 2>/dev/null)"
+    printf "  %-24s : present (mode %s)\n" "Password file" "${perms:-unknown}"
+  else
+    printf "  %-24s : missing\n" "Password file"
+  fi
+  if command -v crontab &>/dev/null; then
+    local cron_entry
+    cron_entry="$(crontab -l 2>/dev/null | grep -i 'restic' | head -n 1)"
+    printf "  %-24s : %s\n" "Cron job" "${cron_entry:-none}"
+  fi
+
+  echo ""
+  echo "=== Restic Default Paths ==="
+  printf "  %-24s : %s [%s]\n" "Backup destination" "$RESTIC_BACKUP_DEST" "$(_path_state "$RESTIC_BACKUP_DEST")"
+  printf "  %-24s : %s [%s]\n" "Backup source" "$RESTIC_SOURCE" "$(_path_state "$RESTIC_SOURCE")"
+  printf "  %-24s : %s [%s]\n" "Default restore target" "$restore_default" "$(_path_state "$restore_default")"
+  printf "  %-24s : %s [%s]\n" "Password file" "$RESTIC_PASSWORD_FILE" "$(_path_state "$RESTIC_PASSWORD_FILE")"
+  printf "  %-24s : %s [%s]\n" "Cache directory" "$cache_dir" "$(_path_state "$cache_dir")"
+  printf "  %-24s : %s [%s]\n" "Cron backup script" "$cron_script" "$(_path_state "$cron_script")"
+  printf "  %-24s : %s [%s]\n" "Cron backup log" "$cron_log" "$(_path_state "$cron_log")"
+
+  unset -f _path_state
+}
