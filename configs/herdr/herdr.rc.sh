@@ -12,7 +12,7 @@ herdr-init() {
     echo "Usage: herdr-init [--reset]"
     echo "  --reset  Overwrite config.toml with output from 'herdr --default-config'"
     echo ""
-    echo "Install herdr (if missing), symlink config.toml to ~/.config/herdr/, and validate it."
+    echo "Install herdr (if missing) and symlink config.toml to ~/.config/herdr/."
     return 0
   }
 
@@ -31,7 +31,7 @@ herdr-init() {
   ln -sfn "$HERDR_CONFIG_SRC" "$HERDR_CONFIG_DST"
   echo "Linked $HERDR_CONFIG_DST -> $HERDR_CONFIG_SRC"
 
-  herdr config check
+  herdr status
 }
 
 herdr-config() {
@@ -46,20 +46,20 @@ herdr-config() {
 herdr-reload() {
   [[ "$1" == "--help" || "$1" == "-h" ]] && {
     echo "Usage: herdr-reload"
-    echo "Validate config.toml and reload a running herdr server."
+    echo "Reload config.toml in a running herdr server."
     return 0
   }
   if ! command -v herdr &>/dev/null; then
     echo "herdr not installed. Run herdr-init first."
     return 1
   fi
-  herdr config check && herdr server reload-config
+  herdr server reload-config
 }
 
 herdr-status() {
   [[ "$1" == "--help" || "$1" == "-h" ]] && {
     echo "Usage: herdr-status"
-    echo "Show herdr binary, config paths, symlink status, and config validation."
+    echo "Show herdr binary, config paths, symlink status, and server/client status."
     return 0
   }
   echo "=== herdr ==="
@@ -77,6 +77,6 @@ herdr-status() {
   fi
   if command -v herdr &>/dev/null; then
     echo ""
-    herdr config check
+    herdr status
   fi
 }
