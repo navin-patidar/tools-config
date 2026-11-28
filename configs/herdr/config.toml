@@ -1,0 +1,39 @@
+# Herdr configuration
+# Symlinked to ~/.config/herdr/config.toml by herdr.rc.sh
+# Generate full commented defaults: herdr --default-config
+# Validate config:                  herdr config check
+# Reload running server:            herdr server reload-config
+
+onboarding = false
+
+[theme]
+# Built-in themes: catppuccin, terminal, tokyo-night, dracula, nord,
+# gruvbox, one-dark, solarized, kanagawa, rose-pine, vesper
+name = "catppuccin"
+auto_switch = false
+
+# [theme.custom]
+# panel_bg = "reset"
+# accent = "#89b4fa"
+
+[terminal]
+# Empty uses $SHELL
+default_shell = ""
+# "auto", "login", or "non_login"
+shell_mode = "auto"
+# "follow", "home", "current", or a fixed path
+new_cwd = "follow"
+
+[keys]
+# Prefix key for chord shortcuts (matches tmux default)
+prefix = "ctrl+b"
+goto = "prefix+o"
+split_vertical = "prefix+|"
+copy_mode = "prefix+["
+
+[ui]
+show_agent_labels_on_pane_borders = true
+
+[update]
+# "stable" or "preview"
+channel = "stable"
